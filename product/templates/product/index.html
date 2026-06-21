@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Showcase</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gradient-to-br from-slate-900 via-gray-900 to-black min-h-screen text-white">
+
+    <div class="max-w-7xl mx-auto py-12 px-6">
+
+        <div class="text-center mb-10">
+            <h1 class="text-5xl font-bold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
+                Featured Products
+            </h1>
+            <p class="text-gray-400 mt-3">
+                Discover our latest collection
+            </p>
+        </div>
+
+        <!-- Products Row -->
+        <div class="flex gap-8 overflow-x-auto pb-6">
+
+            {% for i in product %}
+            <div class="group min-w-[320px] bg-white/10 backdrop-blur-lg rounded-3xl border border-white/10 overflow-hidden shadow-2xl hover:scale-105 transition duration-500">
+
+                <div class="relative overflow-hidden">
+                    <img
+                        src="{{ i.image.url }}"
+                        alt="{{ i.name }}"
+                        class="w-full h-72 object-cover group-hover:scale-110 transition duration-700"
+                    >
+                </div>
+
+                <div class="p-6">
+                    <h2 class="text-2xl font-bold">{{ i.name }}</h2>
+
+                    <div class="flex items-center gap-3 mt-4">
+                        <span class="text-3xl font-bold text-cyan-400">
+                            Rs {{ i.price }}/-
+                        </span>
+                    </div>
+
+                    <button
+                        onclick="openModal('{{ i.id }}', '{{ i.name }}')"
+                        class="w-full mt-6 bg-gradient-to-r from-cyan-500 to-blue-600 py-3 rounded-xl font-semibold hover:shadow-lg hover:shadow-cyan-500/30 transition">
+                        Buy Now
+                    </button>
+                </div>
+
+            </div>
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+    <!-- Modal -->
+    <div
+        id="buyModal"
+        class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center z-50">
+
+        <div class="bg-slate-900 border border-cyan-500/30 rounded-3xl p-8 w-full max-w-md mx-4 shadow-2xl">
+
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-cyan-400">
+                    Place Order
+                </h2>
+
+                <button
+                    onclick="closeModal()"
+                    class="text-gray-400 hover:text-white text-3xl">
+                    &times;
+                </button>
+            </div>
+
+            <div class="mb-6">
+                <p class="text-gray-400 text-sm">
+                    Product
+                </p>
+                <p id="productName" class="text-xl font-semibold text-white"></p>
+            </div>
+
+            <form id="buyForm" method="POST">
+                {% csrf_token %}
+
+                <!-- Name -->
+                <div class="mb-4">
+                    <label class="block mb-2 text-sm text-gray-300">
+                        Name (Optional)
+                    </label>
+
+                    <input
+                        type="text"
+                        name="name"
+                        placeholder="Enter your name"
+                        class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 focus:outline-none focus:border-cyan-500">
+                </div>
+
+                <!-- Phone -->
+                <div class="mb-4">
+                    <label class="block mb-2 text-sm text-gray-300">
+                        Phone (Optional)
+                    </label>
+
+                    <input
+                        type="text"
+                        name="phone"
+                        placeholder="98XXXXXXXX"
+                        class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 focus:outline-none focus:border-cyan-500">
+                </div>
+
+                <!-- Quantity -->
+                <div class="mb-6">
+                    <label class="block mb-2 text-sm text-gray-300">
+                        Quantity
+                    </label>
+
+                    <input
+                        type="number"
+                        name="qty"
+                        min="1"
+                        value="1"
+                        required
+                        class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 focus:outline-none focus:border-cyan-500">
+                </div>
+
+                <div class="flex gap-3">
+
+                    <button
+                        type="button"
+                        onclick="closeModal()"
+                        class="w-1/2 bg-gray-700 hover:bg-gray-600 py-3 rounded-xl transition">
+                        Cancel
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="w-1/2 bg-gradient-to-r from-cyan-500 to-blue-600 py-3 rounded-xl font-semibold hover:shadow-lg hover:shadow-cyan-500/30 transition">
+                        Confirm Order
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <script>
+        function openModal(productId, productName) {
+            const modal = document.getElementById('buyModal');
+            const form = document.getElementById('buyForm');
+
+            document.getElementById('productName').innerText = productName;
+
+            // Set form action dynamically
+            form.action = `buy/${productId}`;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('buyModal');
+
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('buyModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // ESC key closes modal
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+    </script>
+
+</body>
+</html>
